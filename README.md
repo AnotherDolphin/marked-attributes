@@ -4,7 +4,7 @@ A [marked.js](https://marked.js.org/) extension that allows you to add custom HT
 
 ## Why Use This?
 
-- **Programmatic Control**: Add attributes dynamically based on token properties, position, or external data—without modifying your markdown source
+- **Programmatic Control**: Add attributes dynamically based on token properties or external conditions data—without modifying your markdown source
 - **Dynamic Logic**: Generate IDs from counters, add classes based on heading depth, inject tracking attributes conditionally
 - **Simpler Than Custom Renderers**: No need to override 20+ renderer methods manually; works automatically for all token types
 - **Clean Markdown**: Keep your markdown portable and readable without inline syntax like `{.class #id}` required
@@ -15,16 +15,14 @@ A [marked.js](https://marked.js.org/) extension that allows you to add custom HT
 npm install marked-attributes
 ```
 
-## Usage
-
-### Basic Setup
+## Basic Setup
 
 ```javascript
 import { marked } from 'marked'
-import { markedTokenAttributes } from 'marked-attributes'
+import { markedAttributes } from 'marked-attributes'
 
 // Enable attribute rendering
-marked.use(markedTokenAttributes())
+marked.use(markedAttributes())
 
 // Now use marked as normal
 const html = marked.parse('**bold text**')
@@ -32,13 +30,13 @@ const html = marked.parse('**bold text**')
 
 ### Adding Attributes with `walkTokens`
 
-The most common way to add attributes is using marked's `walkTokens` hook:
+The simplest way to add attributes is using marked's `walkTokens` hook:
 
 ```javascript
 import { marked } from 'marked'
-import { markedTokenAttributes } from 'marked-attributes'
+import { markedAttributes } from 'marked-attributes'
 
-marked.use(markedTokenAttributes())
+marked.use(markedAttributes())
 
 // Add unique IDs to all tokens
 let idCounter = 0
@@ -51,13 +49,34 @@ marked.use({
 })
 
 const html = marked.parse('This is **bold** text')
-// Output: <p data-token-id="token-1">This is <strong data-token-id="token-2">bold</strong> text</p>
 ```
+
+```html
+<p data-token-id="token-1">This is <strong data-token-id="token-2">bold</strong> text</p>
+```
+### TypeScript Support
+
+Import and use the `TokenWithAttributes` for type assertion:
+
+```typescript
+import { marked } from 'marked'
+import { markedAttributes, type TokenWithAttributes } from 'marked-attributes'
+
+marked.use(markedAttributes())
+
+marked.use({
+  walkTokens(token: TokenWithAttributes) {
+    token.attributes = { 'class': 'my-class' }  // ✓ TypeScript recognizes .attributes
+  }
+})
+```
+
+## Usage Examples
 
 ### Dynamic Attributes Based on Token Properties
 
 ```javascript
-marked.use(markedTokenAttributes())
+marked.use(markedAttributes())
 
 let headingCounter = 0
 
@@ -86,8 +105,13 @@ marked.use({
 })
 
 const html = marked.parse('# Title\n\nVisit [example](https://example.com)')
-// Output: <h1 id="heading-1" class="level-1" data-level="1">Title</h1>
-//         <a href="..." data-analytics-action="click" rel="noopener noreferrer" target="_blank">example</a>
+```
+
+Output:
+
+```html
+<h1 id="heading-1" class="level-1" data-level="1">Title</h1>
+<a href="..." data-analytics-action="click" rel="noopener noreferrer" target="_blank">example</a>
 ```
 
 ### Hierarchical Token IDs
@@ -95,7 +119,7 @@ const html = marked.parse('# Title\n\nVisit [example](https://example.com)')
 Useful for contenteditable markdown editors to track cursor positions:
 
 ```javascript
-marked.use(markedTokenAttributes())
+marked.use(markedAttributes())
 
 const addHierarchicalIds = (tokens, prefix = '') => {
   tokens.forEach((token, index) => {
@@ -118,7 +142,7 @@ const html = marked.parser(tokens)
 ### Using with Custom Extensions
 
 ```javascript
-marked.use(markedTokenAttributes())
+marked.use(markedAttributes())
 
 marked.use({
   extensions: [{
@@ -159,7 +183,7 @@ const html = marked.parse('This is ::custom:: text')
 Add CSS classes to any markdown element for custom styling:
 
 ```javascript
-marked.use(markedTokenAttributes())
+marked.use(markedAttributes())
 
 marked.use({
   walkTokens(token) {
@@ -241,52 +265,6 @@ token.attributes = {
 }
 ```
 
-## API
-
-### `markedTokenAttributes(options?)`
-
-Returns an extension object for use with `marked.use()`.
-
-**Parameters:**
-- `options` (optional): Configuration object (reserved for future use)
-
-**Returns:** Extension object compatible with `marked.use()`
-
-### TypeScript
-
-The extension automatically augments the `marked` module's `Token` interface to include the optional `attributes` property:
-
-```typescript
-import { marked, type Token } from 'marked'
-import { markedTokenAttributes } from 'marked-attributes'
-
-marked.use(markedTokenAttributes())
-
-// TypeScript now recognizes token.attributes
-marked.use({
-  walkTokens(token: Token) {
-    token.attributes = { 'data-id': '123' } // ✓ Type-safe
-  }
-})
-```
-
-## How It Works
-
-The extension wraps all renderer methods in marked.js to intercept the rendered HTML and inject attributes from the `token.attributes` property into the opening HTML tag. This approach:
-
-- Works with all token types (paragraphs, headings, lists, code blocks, links, etc.)
-- Maintains compatibility with other marked extensions
-- Has minimal performance overhead
-- Automatically supports future renderer methods
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## License
-
-MIT
-
 ## Credits
 
-Inspired by the need to track token positions in contenteditable markdown editors.
+Wanting to implement post-render handlers and processes, and this helpful [dicussion](https://github.com/markedjs/marked/discussions/3451).

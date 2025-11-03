@@ -1,16 +1,35 @@
-import { marked } from 'marked'
+import { marked, type Token } from 'marked'
 
-// Type augmentation for marked Token
+// Type augmentation for marked Tokens
 declare module 'marked' {
-  interface Token {
-    attributes?: Record<string, string>
+  namespace Tokens {
+    interface Generic {
+      attributes?: Record<string, string>
+    }
   }
 }
 
 /**
- * Configuration options for marked-token-attributes extension
+ * Token type with attributes property for use in walkTokens
+ * @example
+ * ```typescript
+ * import { type TokenWithAttributes } from 'marked-attributes'
+ *
+ * marked.use({
+ *   walkTokens(token: TokenWithAttributes) {
+ *     token.attributes = { 'class': 'my-class' }
+ *   }
+ * })
+ * ```
  */
-export interface MarkedTokenAttributesOptions {
+export type TokenWithAttributes = Token & {
+  attributes?: Record<string, string>
+}
+
+/**
+ * Configuration options for marked-attributes extension
+ */
+export interface markedAttributesOptions {
   // Reserved for future options like:
   // prefix?: string
   // attributeKey?: string (default 'attributes')
@@ -68,10 +87,10 @@ const excludedMethods = ['constructor', 'options']
  * @example
  * ```typescript
  * import { marked } from 'marked'
- * import { markedTokenAttributes } from 'marked-token-attributes'
+ * import { markedAttributes } from 'marked-attributes'
  *
  * // Enable attribute rendering
- * marked.use(markedTokenAttributes())
+ * marked.use(markedAttributes())
  *
  * // Add attributes to tokens using walkTokens
  * marked.use({
@@ -87,7 +106,7 @@ const excludedMethods = ['constructor', 'options']
  * @param options - Configuration options (reserved for future use)
  * @returns Extension object for marked.use()
  */
-export function markedTokenAttributes(options: MarkedTokenAttributesOptions = {}) {
+export function markedAttributes(options: markedAttributesOptions = {}) {
   // Get all renderer method names, excluding non-rendering methods
   const prototypeRenderer = marked.Renderer.prototype
   const rendererMethodNames = Object.getOwnPropertyNames(prototypeRenderer).filter(
