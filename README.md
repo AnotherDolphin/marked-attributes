@@ -139,43 +139,6 @@ const html = marked.parser(tokens)
 // Outputs hierarchical IDs like: 1, 1.1, 1.1.1, etc.
 ```
 
-### Using with Custom Extensions
-
-```javascript
-marked.use(markedAttributes())
-
-marked.use({
-  extensions: [{
-    name: 'customToken',
-    level: 'inline',
-    start(src) {
-      return src.match(/::/)?.index
-    },
-    tokenizer(src) {
-      const match = src.match(/^::([^:]+)::/)
-      if (match) {
-        return {
-          type: 'customToken',
-          raw: match[0],
-          text: match[1],
-          // Add attributes directly in your tokenizer
-          attributes: {
-            'data-custom': 'true',
-            'class': 'custom-token'
-          }
-        }
-      }
-    },
-    renderer(token) {
-      return `<span>${token.text}</span>`
-    }
-  }]
-})
-
-const html = marked.parse('This is ::custom:: text')
-// Output includes: <span data-custom="true" class="custom-token">custom</span>
-```
-
 ## Use Cases
 
 ```javascript
