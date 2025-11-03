@@ -1,10 +1,7 @@
 import { marked } from 'marked'
-import { markedTokenAttributes } from '../src/index.js'
+import { markedAttributes, type TokenWithAttributes } from '../src/index.js'
 
-// Helper type for tokens with attributes
-type TokenWithAttributes = any
-
-describe('markedTokenAttributes', () => {
+describe('markedAttributes', () => {
   beforeEach(() => {
     // Reset marked to default state before each test
     marked.setOptions(marked.getDefaults())
@@ -12,15 +9,15 @@ describe('markedTokenAttributes', () => {
 
   describe('basic functionality', () => {
     it('should render markdown without attributes normally', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       const html = marked.parse('**bold text**') as string
       expect(html).toContain('<strong>bold text</strong>')
     })
 
     it('should add attributes to tokens when provided via walkTokens', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           token.attributes = { 'data-test-id': 'test-123' }
         }
       })
@@ -30,7 +27,7 @@ describe('markedTokenAttributes', () => {
     })
 
     it('should handle tokens without attributes property', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       const html = marked.parse('This is plain text') as string
       expect(html).toBeTruthy()
       expect(html).not.toContain('undefined')
@@ -39,9 +36,9 @@ describe('markedTokenAttributes', () => {
 
   describe('multiple attributes', () => {
     it('should add multiple attributes to a single token', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           token.attributes = {
             'data-id': '123',
             'data-type': 'test',
@@ -59,10 +56,10 @@ describe('markedTokenAttributes', () => {
 
   describe('nested tokens', () => {
     it('should handle nested tokens with different attributes', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       let tokenCount = 0
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           token.attributes = { 'data-token-id': `token-${tokenCount++}` }
         }
       })
@@ -76,9 +73,9 @@ describe('markedTokenAttributes', () => {
 
   describe('different token types', () => {
     it('should handle heading tokens', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           if (token.type === 'heading') {
             token.attributes = { 'data-level': token.depth.toString() }
           }
@@ -90,9 +87,9 @@ describe('markedTokenAttributes', () => {
     })
 
     it('should handle paragraph tokens', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           if (token.type === 'paragraph') {
             token.attributes = { 'data-type': 'paragraph' }
           }
@@ -104,9 +101,9 @@ describe('markedTokenAttributes', () => {
     })
 
     it('should handle list tokens', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           if (token.type === 'list') {
             token.attributes = { 'data-list': 'true' }
           }
@@ -118,9 +115,9 @@ describe('markedTokenAttributes', () => {
     })
 
     it('should handle code block tokens', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           if (token.type === 'code') {
             token.attributes = { 'data-code': 'true' }
           }
@@ -132,9 +129,9 @@ describe('markedTokenAttributes', () => {
     })
 
     it('should handle link tokens', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           if (token.type === 'link') {
             token.attributes = { 'data-link': 'external' }
           }
@@ -148,9 +145,9 @@ describe('markedTokenAttributes', () => {
 
   describe('edge cases', () => {
     it('should handle empty attributes object', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           token.attributes = {}
         }
       })
@@ -160,9 +157,9 @@ describe('markedTokenAttributes', () => {
     })
 
     it('should handle special characters in attribute values', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           token.attributes = { 'data-content': 'test"value' }
         }
       })
@@ -173,7 +170,7 @@ describe('markedTokenAttributes', () => {
     })
 
     it('should work with custom tokenizer extensions', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
 
       // Add a custom extension that adds attributes
       // Note: Custom renderers must handle attributes manually
@@ -216,13 +213,13 @@ describe('markedTokenAttributes', () => {
 
   describe('ID generation use case', () => {
     it('should support adding unique IDs to all tokens', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
 
       let idCounter = 0
       const generateId = () => `token-${++idCounter}`
 
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           token.attributes = { 'data-token-id': generateId() }
         }
       })
@@ -241,7 +238,7 @@ describe('markedTokenAttributes', () => {
 
   describe('contenteditable editor use case', () => {
     it('should support tracking cursor positions with hierarchical IDs', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
 
       interface TokenWithId {
         type: string
@@ -273,10 +270,10 @@ describe('markedTokenAttributes', () => {
 
   describe('analytics use case', () => {
     it('should support adding analytics tracking attributes', () => {
-      marked.use(markedTokenAttributes())
+      marked.use(markedAttributes())
 
       marked.use({
-        walkTokens(token: any) {
+        walkTokens(token: TokenWithAttributes) {
           if (token.type === 'link') {
             token.attributes = {
               'data-analytics-action': 'click',
@@ -296,13 +293,13 @@ describe('markedTokenAttributes', () => {
 
   describe('options parameter', () => {
     it('should accept empty options object', () => {
-      const extension = markedTokenAttributes({})
+      const extension = markedAttributes({})
       expect(extension).toBeDefined()
       expect(extension.renderer).toBeDefined()
     })
 
     it('should work without options parameter', () => {
-      const extension = markedTokenAttributes()
+      const extension = markedAttributes()
       expect(extension).toBeDefined()
       expect(extension.renderer).toBeDefined()
     })
